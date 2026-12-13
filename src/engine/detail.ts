@@ -1,5 +1,6 @@
+// @ts-nocheck -- 室内模型几何构造代码，保留原有密集写法，仅做模块化迁移
 import * as T from 'three'
-import stations from './guide.json'
+import stations from '../../guide.json'
 const P=Math.PI,S=[-1,1]
 const details={
 2:['court','宫城格局','外朝三殿','内廷宫院','从午门向北，三大殿依次升起。后方的小院表示内廷，模型压缩了院落之间的距离。'],

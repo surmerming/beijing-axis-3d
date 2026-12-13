@@ -1,15 +1,8 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>北京中轴线 · 天安门与故宫</title>
-<style>
 *{box-sizing:border-box}html{touch-action:pan-x pan-y;overscroll-behavior:none}body{margin:0;overflow:hidden;background:#bed5df;font:14px 'PingFang SC',sans-serif;color:#fff}canvas{display:block}header,aside,nav,footer,#tags,#tools,#note{position:fixed;z-index:2}header,aside,nav,button{display:flex;align-items:center}header,nav,aside,#tools,#note{background:#15282de8;border:1px solid #fff4;backdrop-filter:blur(14px);border-radius:13px;box-shadow:0 6px 20px #121d2725}header{left:22px;top:22px;padding:13px 19px 13px 14px;gap:13px}header b{font: bold 23px 'Songti SC',serif;letter-spacing:3px}small{display:block;font:10px sans-serif;letter-spacing:2px;color:#e5d8b9;margin-top:4px}header svg{background:#b33426;border-radius:5px;width:44px;height:44px;color:#ffdfaa;stroke-width:1.1}aside{right:22px;top:22px;padding:5px;gap:3px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}button{color:inherit;gap:7px;cursor:pointer;justify-content:center;white-space:nowrap;background:none;border:none;font:inherit;height:39px;padding:0 13px;border-radius:8px}button:hover{background:#ffffff20}.on{background:#ffffff16;color:#ffdb94}nav{bottom:30px;left:50%;transform:translateX(-50%);padding:6px;gap:3px;max-width:96vw;overflow:auto;scrollbar-width:none}nav button{height:44px}nav .on{background:#ae3926;color:#fff5d7;box-shadow:inset 0 0 0 1px #f6c69866}#tools{right:23px;bottom:107px;padding:4px}#tools button{width:41px;padding:0;font-size:23px}#north{height:62px;flex-direction:column;font:12px serif;color:#ffe0ac}#north svg{width:25px;height:30px}#tags{z-index:1;top:0;left:0;pointer-events:none}#tags button{position:absolute;pointer-events:auto;background:#fff9eade;box-shadow:0 2px 8px #13232444;color:#1c282b;height:30px;padding:0 11px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid #fff8;transform:translate(-50%,-100%)}#tags button.on,#tags button:hover{background:#a33622;color:white}#tags button:after{content:'';position:absolute;width:1px;height:23px;background:#fff;top:100%;left:50%}#tags button:before{content:'';position:absolute;top:calc(100% + 20px);height:6px;width:6px;border-radius:50%;background:#ffc15c;box-shadow:0 0 0 2px white;left:calc(50% - 2.5px)}footer{bottom:5px;width:100%;text-align:center;font:11px sans-serif;text-shadow:0 1px 4px black,0 0 4px black;letter-spacing:.6px}a{color:inherit}#note{bottom:100px;left:24px;padding:18px;max-width:min(350px,86vw);line-height:1.8}#note button{float:right;height:25px}#note b{color:#ffdb94}
 @media(max-width:820px){header{top:12px;left:10px;padding:8px;gap:7px}header svg{width:30px;height:30px}header b{font-size:17px;letter-spacing:1px}small{font-size:8px;letter-spacing:1px}aside{top:12px;right:10px;padding:3px}aside span{display:none}aside button{padding:0 8px}button{padding:0 11px;font-size:12px}nav{bottom:26px}nav button{height:35px}#tools{bottom:88px;right:10px}#tags button{font-size:11px;height:26px;padding:0 6px}footer{font-size:9px}#note{left:10px;bottom:90px}}
 body:not(.inroom) canvas{cursor:grab}body:not(.inroom) canvas:active{cursor:grabbing}.touchHelp{display:none}@media(pointer:coarse){.mouseHelp{display:none}.touchHelp{display:inline}}
 nav[hidden]{display:none}
-</style><body>
-<header><svg viewBox="0 0 40 40"><path d="M20 4v3M12 7h16M14 7q-1 5-8 6h28q-7-1-8-6M11 13v4h18v-4M12 17q-3 4-9 4h34q-6 0-9-4M7 21v7h26v-7M11 21v7m5-7v7m8-7v7m5-7v7M5 28h30l1 6H4zM17 34v-2a3 3 0 0 1 6 0v2"/></svg><div><b>北京中轴线</b><small>天安门广场 · 故宫</small></div></header>
-<aside></aside><nav hidden></nav><div id="tools"></div><div id="tags"></div>
-<div id="note" hidden><button onclick="this.parentNode.hidden=true">×</button><b>浏览与数据说明</b><br>按住鼠标左键拖动平移地图，右键拖动旋转，滚轮缩放。触屏使用单指旋转、双指缩放和平移。点击地标可飞往对应建筑，点击北针恢复朝北。<br><br>采用 OpenStreetMap 公开轮廓与道路数据，按局部米制坐标搭建。重点建筑为示意重建，屋顶、附属建筑、高度及绿化经过简化，未作测绘校验。<br><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a> · <a href="https://download.geofabrik.de/asia/china/beijing.html" target="_blank">Geofabrik</a></div>
-<footer><span class="mouseHelp">左键拖动平移　·　右键旋转　·　滚轮缩放</span><span class="touchHelp">单指旋转　·　双指平移缩放</span>　｜　<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></footer>
-<style>
+
 #tour{background:#a73524;color:#fff5d6;box-shadow:inset 0 0 0 1px #ffc69760}#tour:hover{background:#be452d}#tour span{display:inline}
 #guide{position:fixed;bottom:103px;left:22px;width:352px;z-index:4;border-radius:15px;padding:16px 18px;background:#14272df2;box-shadow:0 10px 34px #0003;border:1px solid #fff4;backdrop-filter:blur(18px)}
 #guide .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -23,15 +16,7 @@ nav[hidden]{display:none}
 #guide output{font:12px monospace;color:#ddd}#guide .meta{margin-top:12px}
 @media(max-width:820px){#tour{position:fixed;right:0;top:55px;box-shadow:0 2px 8px #0003;height:34px;padding:0 11px}#guide{bottom:84px;left:10px;width:min(350px,calc(100% - 20px));padding:11px 13px;max-height:calc(100dvh - 155px);overflow:auto}#guide p{font-size:13px;line-height:1.6;margin:7px 0}#guide .meta{margin-top:7px}body:has(#guide:not([hidden])) #tools{bottom:345px}#guide button{padding:0 7px}}
 @media(max-height:580px){#guide{width:300px;bottom:76px;max-height:calc(100dvh - 149px);overflow:auto}}
-</style>
-<section id="guide" aria-label="地标讲解" hidden>
-<div class="row"><select id="places" aria-label="选择游览站点"></select><button id="dismiss" aria-label="关闭讲解">×</button></div>
-<p id="scriptText" aria-live="polite"></p>
-<input id="seek" type="range" min="0" max="100" step=".01" value="0" aria-label="朗读进度">
-<div class="row"><button id="prev">‹ 上一站</button><button id="read">播放讲解</button><button id="next">下一站 ›</button></div>
-<div class="row meta"><label><input id="continuous" type="checkbox">自动下一站</label><output id="clock"></output></div>
-<audio id="audio" preload="auto"></audio></section>
-<style>
+
 #insideMenu,#enter,#roomTop,#roomBar,#roomTip{position:fixed;z-index:8;color:#fff;background:#11272def;border:1px solid #ffffff38;box-shadow:0 5px 18px #0003;border-radius:12px;backdrop-filter:blur(12px)}
 #roomTop,#roomBar,#roomTip{display:none}
 #insideMenu{top:106px;left:22px;color:#ffe2a1}
@@ -47,13 +32,7 @@ nav[hidden]{display:none}
 #roomTip summary{cursor:pointer;color:#ffe2b0}
 #roomHint{display:none}.inroom #roomHint{display:block;position:fixed;bottom:89px;text-align:center;left:50%;transform:translateX(-50%);color:white;font-size:12px;text-shadow:0 1px 4px black;white-space:nowrap;background:#0b20279c;padding:5px 12px;border-radius:18px;pointer-events:none}
 @media(max-width:940px){#insideMenu{top:69px;left:10px;height:34px}#enter{bottom:85px}body:has(#guide:not([hidden])) #enter{top:113px;bottom:auto;left:10px;transform:none;height:35px}#roomTop{top:9px;left:8px;padding:4px;max-width:96vw}#roomTop select{font-size:13px;max-width:65vw}#roomTip{top:70px;left:8px;width:auto;max-width:94vw;padding:8px 11px}#roomBar{bottom:12px;flex-wrap:wrap;width:max-content;justify-content:center}#roomBar button{height:30px;padding:0 8px}#roomHint{bottom:100px}}
-</style>
-<button id="insideMenu"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 20V4h12v16M6 4l8 3v14M11 13v1"/></svg>室内探访</button>
-<button id="enter" hidden></button>
-<div id="roomTop"><button id="outside">← 返回地图</button><button id="roomBack" title="上一处模型" aria-label="上一处模型">‹</button><select aria-label="切换景点模型" id="buildings"></select><button id="roomForward" title="下一处模型" aria-label="下一处模型">›</button></div>
-<div id="roomTip"><details open><summary id="modelType">空间解读</summary><div id="roomText"></div><a target="_blank" rel="noopener" id="refLink">公开资料 ↗</a>　<span style="font-size:11px;color:#ecd8ac">空间示意模型</span></details></div>
-<button id="roomPlay"></button><progress id="roomMeter" value="0" max="1" aria-label="本站讲解进度"></progress><div id="roomHint"></div><div id="roomBar"></div>
-<style>
+
 #browse,#directory,#spot{position:fixed;background:#15282df5;box-shadow:0 6px 22px #121d2736;color:white;border:1px solid #fff4;border-radius:12px;z-index:9;backdrop-filter:blur(12px)}
 #browse{left:153px;top:106px;background:#a73621;color:#fff4d5;font-weight:600}
 #directory{left:21px;top:153px;bottom:99px;width:324px;padding:15px;z-index:12;display:flex;flex-direction:column;gap:11px}
@@ -75,12 +54,7 @@ nav[hidden]{display:none}
 #hideSpot{float:right;height:26px}
 @media(max-width:820px){#browse{top:69px;left:123px;height:34px;padding:0 8px}#directory{top:110px;left:9px;bottom:78px;width:min(350px,95vw)}#spot{left:8px;bottom:86px;width:min(285px,78vw);padding:11px}#spot p{margin:4px 0 7px}}
 @media(max-height:590px){#directory{top:5px;bottom:5px}#spot{bottom:74px}}
-</style>
-<button id="browse">景点目录</button>
-<section id="directory" hidden><div class="dline"><h3>周边景点</h3><span id="count"></span><button id="hideDir" aria-label="收起目录">×</button></div><input id="searchPlace" type="search" placeholder="搜索景点，例如 白塔、太庙" aria-label="搜索景点"><div id="regions"></div><div class="key">点名称听讲解　·　点右侧查看模型</div><div id="results"></div></section>
-<section id="spot" hidden><button id="hideSpot" aria-label="关闭景点介绍">×</button><span id="spotArea"></span><h3 id="spotTitle"></h3><p id="spotBody"></p><div class="dline"><button id="lastSpot">‹ 上一处</button><button id="nextSpot">下一处 ›</button></div></section>
 
-<style>
 #directory{width:min(360px,95vw);gap:9px}#directory .key{font-size:12px;color:#decfb4;padding-left:6px}
 .placeRow{display:flex;align-items:center;gap:5px;border-bottom:1px solid #ffffff16;padding:3px 0}
 #results .placeRow button:first-child{justify-content:flex-start;flex:1;min-width:0;text-align:left;height:auto;min-height:35px;white-space:normal}
@@ -93,7 +67,7 @@ nav[hidden]{display:none}
 #roomTip summary:after{content:" · 示意模型";font-size:11px;opacity:.8}
 @media(max-width:940px){#roomPlay{top:67px;left:8px;height:36px}#roomTip{left:auto;right:8px;top:67px;max-width:calc(100vw - 132px)}#roomTip summary{white-space:nowrap}}
 @media(max-height:600px){#directory{gap:4px;padding:8px}#directory .key{display:none}#directory #regions{flex-wrap:nowrap;overflow:auto;flex-shrink:0}}
-</style><style>
+
 #roomBack,#roomForward{font:23px Georgia;padding:0 10px}
 #roomTop select{width:218px;text-overflow:ellipsis}#roomTip summary{font-weight:600}
 #roomTip span{display:none}#roomMeter{display:none}
@@ -103,4 +77,3 @@ nav[hidden]{display:none}
 #roomPlay{width:116px;padding:0 8px}
 @media(max-width:940px){#roomTop{gap:2px}#roomTop select{width:calc(100vw - 190px);max-width:224px}#roomTop button{padding:0 7px}#roomPlay{width:102px} .inroom #roomMeter{top:97px;width:78px;left:20px}#roomTip summary{white-space:normal}}
 @media(max-width:530px){#guide{max-height:calc(100dvh - 244px)}#guide #places{max-width:83%}}
-</style>

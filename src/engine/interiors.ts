@@ -1,6 +1,7 @@
-import stations from './guide.json'
-import {extraRooms,outdoor} from './detail.js'
-import {populate} from './detail.js'
+// @ts-nocheck -- 室内场景控制器，保留原有密集写法，仅做模块化迁移
+import stations from '../../guide.json'
+import {extraRooms,outdoor} from './detail'
+import {populate} from './detail'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const V=T.Vector3,P=Math.PI,S=[-1,1]
@@ -233,12 +234,11 @@ light(0,6,-1,16,16,'#fff8ee')}
 for(let [g,m,items,k] of batches.values()){
 let obj=new T.InstancedMesh(g,m,items.length);items.forEach(([a,c],i)=>{obj.setMatrixAt(i,a);obj.setColorAt(i,c)});scene.add(obj);if(k)cut.push([obj,k]);materials.add(m)}
 return {scene,cut,W,D,H,dispose(){scene.traverse(a=>{if(a.isInstancedMesh){a.dispose();if(a.material!==beam){if(a.material.map!==tex)a.material.map?.dispose();a.material.dispose()}}})}}}
-export function interiors({r,ctl,paint,grid,beam,tex,$,refresh,getIndex,listen}){
+export function interiors({r,ctl,paint,grid,beam,tex,$,refresh,getIndex,listen,closeDirectory=()=>{}}){
 const cam=new T.PerspectiveCamera(70,1,.045,360),el=r.domElement,orbit=new OrbitControls(cam,el)
 orbit.enabled=false;orbit.enablePan=false;orbit.maxPolarAngle=1.36;orbit.minPolarAngle=.04
 const cache=new Map(),bar=$('#roomBar'),select=$('#buildings'),enter=$('#enter'),audio=$('#audio')
 let active=false,room,site,mode=0,yaw=0,pitch=0,dirty=true,pointer=null,zoom=1
-for(let [id,n] of stations)select.add(new Option(n,id))
 function find(i){return rooms.find(a=>a[0]===i)}
 function offer(i){let a=find(i);enter.hidden=!a;enter.textContent=a?(outdoor(i)?'看结构 · ':'进入 · ')+a[1].split(' · ').at(-1)+'  →':''}
 function open(id){
@@ -246,7 +246,7 @@ site=find(+id)||rooms[0];id=site[0];select.value=id
 if(!cache.has(id)){
 if(cache.size>=6){let oldest=cache.keys().next().value;cache.get(oldest).dispose();cache.delete(oldest)}
 cache.set(id,make(id,paint,grid,beam,tex))}
-$('#directory').hidden=true
+closeDirectory()
 if(+$('#places').value!==id||$('#guide').hidden)listen(id,false,false)
 $('#continuous').checked=false
 room=cache.get(id);active=true;ctl.enabled=false;document.body.classList.add('inroom')
@@ -293,7 +293,6 @@ let d={ArrowUp:[.6],ArrowDown:[-.6],ArrowLeft:[0,-.6],ArrowRight:[0,.6],w:[.6],s
 if(d){e.preventDefault();walk(...d)}})
 orbit.addEventListener('change',()=>dirty=true)
 $('#outside').onclick=close;select.onchange=()=>{open(select.value);select.blur()}
-enter.onclick=$('#insideMenu').onclick=()=>open(getIndex())
 window.addEventListener('resize',()=>{if(active){preset(mode);$("#roomTip details").open=innerWidth>940}})
 $('#roomBack').onclick=()=>open(+select.options[(select.selectedIndex+select.length-1)%select.length].value)
 $('#roomForward').onclick=()=>open(+select.options[(select.selectedIndex+1)%select.length].value)

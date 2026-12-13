@@ -4,7 +4,7 @@ try{
 let p=await b.newPage({viewport:{width:1040,height:688},deviceScaleFactor:.38})
 p.setDefaultTimeout(9000)
 let errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message,e.stack?.slice(0,240))})
-await p.goto('file://'+process.cwd()+'/北京中轴线.html')
+await p.goto(process.env.URL||'http://127.0.0.1:4173/')
 await p.click('#browse')
 let indices=await p.locator('[data-model]').evaluateAll(a=>a.map(b=>Number(b.dataset.model)).sort((a,b)=>a-b))
 assert.equal(indices.length,89)

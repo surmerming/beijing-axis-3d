@@ -1,10 +1,17 @@
 node_modules/
+dist/
 .dev/
 preview89/
+.screenshots/
+.trae-html-share-packages/
 *.jpg
 北京中轴线*.html
 ways.json
 poi.json
 extra-ways.json
 extra-poi.json
+bj.pbf
+ref.png
+Qwen3-TTS/
+语音目录.tsv
 .DS_Store

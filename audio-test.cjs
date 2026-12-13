@@ -4,7 +4,7 @@ try{
 const p=await b.newPage({viewport:{width:1200,height:780}})
 p.setDefaultTimeout(12000)
 let errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
-await p.goto('file://'+process.cwd()+'/北京中轴线.html')
+await p.goto(process.env.URL||'http://127.0.0.1:4173/')
 assert.equal(await p.locator('#results button[data-place]').count(),89)
 assert.equal(await p.locator('#results button[data-model]').count(),89)
 assert.equal(await p.locator('#buildings option').count(),89)

@@ -1,25 +1,19 @@
-import {outdoor} from './detail.js'
+// @ts-nocheck -- 城市几何构造代码，保留原有密集写法，仅做模块化迁移
 import * as T from 'three'
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import data from './map.json'
-import src from './atlas.png'
-import extra from './districts.json'
-import {sites,groups,original} from './sights.js'
+import data from '../../map.json'
+import src from '../../atlas.png'
+import extra from '../../districts.json'
+import {sites} from '../sights'
+export const renderState={dirty:true}
 const coreHalls=[[215,-308,69,32],[215,-352,61,20],[215,-401,61,19],[-216,-351,40,21],[-108,-1227,33,15],[-222,-1154,38,22],[-289,-1181,25,14],[-95,-1384,24,12],[-94,-1333,24,12],[-220,-764,34,21],[186,-764,34,21],[182,-1203,48,26],[294,-1269,45,17],[293,-1237,46,21]]
 const reserves=[[-690,-2150,680,1150],[-300,-1752,79,212],[0,-1920,435,560],[0,1410,673,62],[0,1419,70,552],[-166,1184,224,176],[838,-1234,48,1230],[1199,-630,35,1460],[830,735,1160,23],...sites.flat().filter(a=>[742,1054,1102,602,812,1306,633,1293,1222,-1529,211,297,-246,-379].includes(a[1])).map(([,x,z,w])=>[x,z,w*.72,w*.57])]
 function reserved(x,z,w=0,d=0){return reserves.some(([a,b,u,v])=>Math.abs(x-a)<(w+u)/2&&Math.abs(z-b)<(d+v)/2)}
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(43,1,1,8500),r=new T.WebGLRenderer({antialias:true}),V=T.Vector3,pi=Math.PI,S=[-1,1]
-document.body.append(r.domElement)
-const ctl=new OrbitControls(cam,r.domElement)
-ctl.mouseButtons.LEFT=T.MOUSE.PAN
-ctl.mouseButtons.RIGHT=T.MOUSE.ROTATE
-ctl.maxPolarAngle=pi*.495;ctl.minDistance=16;ctl.maxDistance=3600;ctl.screenSpacePanning=false
-let dirty=true,seed=594,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+const scene=new T.Scene(),V=T.Vector3,pi=Math.PI,S=[-1,1]
+let seed=594,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 scene.background=new T.Color('#aed5ec');scene.fog=new T.FogExp2('#e0e9eb',.00026)
 const light=new T.DirectionalLight(0xffeed5,2.35)
 light.castShadow=true;light.shadow.mapSize.set(4096,4096);light.shadow.normalBias=.18;light.shadow.bias=-.00015
 scene.add(new T.HemisphereLight('#fffaff','#efd7c6',1.28),light,light.target)
-r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false
 const batches=new Map(),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,16),ball=new T.SphereGeometry(1,12,9),leaf=new T.IcosahedronGeometry(1,0),o=new T.Object3D()
 function part(g,c,x,y,z,w,h,d,a=0,b=0,f=0){
 let key=g.uuid+(c.uuid||'')
@@ -107,7 +101,7 @@ function plaque(str,x,y,z,w,h,bg='#922933',rot=0,vertical=false){
 let m=paint(vertical?128:2048,vertical?1024:256,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle='#ffda86';c.lineWidth=9;c.strokeRect(5,5,W-10,H-10);c.font='bold '+(vertical?94:165)+'px Songti SC,serif';c.fillStyle='#ffe8a2';c.textAlign='center'
 ;[...str].forEach((v,i)=>c.fillText(v,vertical?64:(i+.5)*W/str.length,vertical?(i+.8)*H/str.length:184))})
 mesh(new T.PlaneGeometry(w,h),m,x,y,z).rotation.y=rot}
-const tex=new T.TextureLoader().load(src,()=>dirty=true);tex.colorSpace=T.SRGBColorSpace
+const tex=new T.TextureLoader().load(src,()=>renderState.dirty=true);tex.colorSpace=T.SRGBColorSpace
 function image(x,y,z,w,h,emblem=false,b=0){let g=emblem?new T.CircleGeometry(w/2,40):new T.PlaneGeometry(w,h),uv=g.attributes.uv
 for(let i=0;i<uv.count;i++){let a=uv.getX(i),v=uv.getY(i);uv.setXY(i,(emblem?81+a*36:1+a*74)/128,1-(emblem?45+a-44*v:140+2*a-139*v)/144)}
 mesh(g,new T.MeshBasicMaterial({map:tex}),x,y,z).rotation.y=b}
@@ -451,166 +445,5 @@ vec3 c=mix(vec3(.8,.89,.94),vec3(.064,.29,.68),smoothstep(0.,.57,h));gl_FragColo
 scene.add(sky)
 
 for(let [g,m,items] of batches.values()){let obj=new T.InstancedMesh(g,m,items.length);items.forEach(([a,c],i)=>{obj.setMatrixAt(i,a);obj.setColorAt(i,c)});obj.receiveShadow=obj.castShadow=true;scene.add(obj)}
-const views=[
-['全域总览',[530,2420,2790],[0,0,-15]],
-['天安门',[-61,12,96],[0,14,6]],
-['故宫',[301,733,21],[0,0,-1035]],
-['天安门广场',[259,606,1119],[0,0,393]],
-['人民大会堂',[15,95,548],[-336,13,421]],
-['中国国家博物馆',[1,94,567],[328,12,418]],
-['毛主席纪念堂',[-74,49,551],[0,14,694]],
-['人民英雄纪念碑',[50,31,366],[0,16,462]],
-['正阳门',[99,62,778],[0,16,907]],
-['太和殿',[-62,33,-851],[0,19,-950]],
-['午门',[29,54,-353],[0,15,-550]],
-['神武门',[-70,59,-1681],[0,12,-1508]],
-['端门',[58,31,-54],[0,15,-183]],
-['正北俯视',[0,3650,-225],[0,0,-480]]]
-const $=s=>document.querySelector(s),nav=$('nav'),aside=$('aside'),tags=$('#tags'),tools=$('#tools')
-// Keep browser pinch zoom off the fixed UI. Ordinary scrolling still works in panels.
-document.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey)e.preventDefault()
-},{capture:true,passive:false})
-// Labels belong to the map, even though they sit above the canvas.
-tags.addEventListener('wheel',e=>{
-  e.preventDefault()
-  r.domElement.dispatchEvent(new WheelEvent('wheel',e))
-},{passive:false})
-// Desktop Safari reports trackpad pinches as gesture events.
-let pinchScale=null
-document.addEventListener('gesturestart',e=>{
-  e.preventDefault()
-  pinchScale=e.target===r.domElement||tags.contains(e.target)?e.scale:null
-},{passive:false})
-document.addEventListener('gesturechange',e=>{
-  e.preventDefault()
-  if(pinchScale===null||navigator.maxTouchPoints>0||e.scale<=0)return
-  const deltaY=100*Math.log(pinchScale/e.scale)
-  pinchScale=e.scale
-  r.domElement.dispatchEvent(new WheelEvent('wheel',{deltaY,clientX:e.clientX,clientY:e.clientY}))
-},{passive:false})
-function btn(parent,name,fn,path='',icon=false){
-let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);el.innerHTML=(path?'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>':'')+(icon?'':'<span>'+name+'</span>');el.onclick=()=>fn(el);parent.append(el);return el}
-let move,index=0,show=true,zoom=0
-function shadow(q,dist){
-let a=Math.min(1830,Math.max(90,dist*.83))
-light.target.position.copy(q);light.position.copy(q).add(new V(-1400,2250,1250))
-Object.assign(light.shadow.camera,{left:-a,right:a,top:a,bottom:-a,near:2,far:5400});light.shadow.camera.updateProjectionMatrix()
-light.shadow.normalBias=Math.max(.025,a/3900);r.shadowMap.needsUpdate=true}
-function fly(p,q,instant=false){
-let v=p.clone().sub(q),a=cam.position.clone().sub(ctl.target)
-move={a:new T.Spherical().setFromVector3(a),b:new T.Spherical().setFromVector3(v),q,start:performance.now(),at:ctl.target.clone(),instant}
-shadow(q,v.length());dirty=true}
-function go(i,instant=false){index=i;interior.offer(i);updateSpot(i);let [,A,B]=views[i],q=new V(...B),p=new V(...A)
-if(i===13)p.set(0.00038,5220,-479.99)
-if(cam.aspect<1.15){
-let factor=Math.min(2.4,1.12/cam.aspect)
-if(i===0||i===2||i===3){p.x*=.065;p.y*=i===0?Math.max(1.32,.72/cam.aspect):1.46}
-else if(i>=16&&['同仁堂','三庆园','瑞蚨祥','故宫九龙壁','珍妃井','大栅栏','鲜鱼口'].includes(views[i][0]))p.y+=2;else if(i!==13)p.sub(q).multiplyScalar(factor).add(q)}
-fly(p,q,instant)
-Array.from(nav.children).forEach((e,j)=>e.classList.toggle('on',i===j))
-aside.children[0].classList.toggle('on',i===13)}
-views.splice(14,0,["国家大剧院",[-479,121,669],[-674,15,419]],["景山公园",[119,159,-1485],[0,20,-1825]])
-const more=sites.flat(),featured=new Set()
-const catalogue=groups.map((g,j)=>({g,ids:original.flatMap((v,i)=>v===j&&i&&i!==13?[i]:[])}))
-let k=16
-for(let [j,area] of sites.entries())for(let [name,x,z,d,h,description,a=.35] of area){
-if(['太庙 · 劳动人民文化宫','中山公园 · 社稷坛','北海公园','前门大街','东交民巷','王府井大街','西什库教堂 · 北堂','中国美术馆','琼华岛 · 白塔','大栅栏'].includes(name))featured.add(k)
-if(name==='故宫九龙壁')a=3.04
-if(name==='珍妃井')d=7
-if(name==='国旗杆'||name==='广场国旗杆')d=49
-if(name==='前门大街')d=232
-if(name==='大栅栏'||name==='鲜鱼口')d=135
-if(name==='瑞蚨祥'||name==='同仁堂'||name==='三庆园')d=20
-if(name==='前门五牌楼')d=50
-if(name==='琼华岛 · 白塔')d=158
-if(name==='大栅栏'||name==='鲜鱼口'){a=name==='大栅栏'?1.59:-1.51;d=92}
-let lift=name==='珍妃井'?1.55:name==='大栅栏'||name==='鲜鱼口'?.046:name==='故宫九龙壁'||name==='前门五牌楼'||name==='前门大街'?.22:d<65?.47:.63
-views.push([name,[x+Math.sin(a)*d,h+d*lift,z+Math.cos(a)*d],[x,h,z]])
-catalogue[j].ids.push(k++)}
-const flat=catalogue.flatMap(v=>v.ids),drawer=$('#directory'),filter=$('#searchPlace'),list=$('#results'),spot=$('#spot')
-let category=-1
-function updateSpot(i){
-spot.hidden=true
-if(i>=16){$('#spotTitle').textContent=views[i][0];$('#spotBody').textContent=more[i-16][5];$('#spotArea').textContent=catalogue.find(v=>v.ids.includes(i)).g}
-document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('on',Number(b.dataset.place)===i))}
-function jump(i){
-drawer.hidden=true;$('#note').hidden=true
-visit(i,false)
-}
-function fill(){
-list.replaceChildren();let q=filter.value.trim().toLowerCase(),count=0
-catalogue.forEach(({g,ids},j)=>{
-if(category!==-1&&category!==j)return
-let matches=ids.filter(i=>(views[i][0]+g+({2:'紫禁城',4:'大会堂',5:'国博',8:'前门',14:'大剧院'}[i]||'')+(views[i][0].includes('北京大学')?'北大红楼':'')).toLowerCase().includes(q))
-if(!matches.length)return
-let title=document.createElement('h4');title.textContent=g+'  ·  '+matches.length;list.append(title)
-for(let i of matches){
 
-let line=document.createElement('div');line.className='placeRow';list.append(line)
-let b=btn(line,views[i][0],()=>jump(i),'M3 15v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z')
-b.dataset.place=i;b.classList.toggle('on',i===index);b.title='听讲解 · '+views[i][0]
-let button=btn(line,outdoor(i)?'结构':'室内',()=>{drawer.hidden=true;interior.open(i)})
-button.title='查看模型 · '+views[i][0];button.setAttribute('aria-label',button.title);button.dataset.model=i
-count++}
-})
-if(!count)list.textContent='没有匹配的景点，试试其他名称。'
-list.scrollTop=0
-$('#count').textContent=count+' 处'}
-function choose(i){category=i;Array.from($('#regions').children).forEach((b,j)=>b.classList.toggle('on',j===i+1));fill()}
-;['全部',...groups].forEach((g,j)=>btn($('#regions'),g,()=>{filter.value='';choose(j-1)}))
-filter.oninput=()=>choose(-1)
-filter.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click()}
-$('#browse').textContent='景点目录 · '+flat.length
-$('#browse').onclick=()=>{drawer.hidden=!drawer.hidden;if(!drawer.hidden){$('#note').hidden=true;updateSpot(index)}}
-$('#hideDir').onclick=()=>drawer.hidden=true
-$('#hideSpot').onclick=()=>spot.hidden=true
-$('#lastSpot').onclick=()=>jump(flat[(flat.indexOf(index)+flat.length-1)%flat.length])
-$('#nextSpot').onclick=()=>jump(flat[(flat.indexOf(index)+1)%flat.length])
-document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.hidden=true})
-choose(-1)
-
-views.slice(0,9).forEach(([n],i)=>btn(nav,n,()=>visit(i),i===0?'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5':''))
-btn(aside,'正北俯视',()=>visit(13),'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16')
-btn(aside,'地标',b=>{show=!show;tags.hidden=!show;b.classList.toggle('on',show);dirty=true},'M12 22S4 14 4 9a8 8 0 0 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0').className='on'
-btn(aside,'说明',()=>{if(!$('#guide').hidden)$('#dismiss').click();$('#note').hidden=!$('#note').hidden},'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.3',true)
-btn(aside,'全屏',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',true)
-let north=btn(tools,'朝北',()=>{let s=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));s.theta=.038;fly(new V().setFromSpherical(s).add(ctl.target),ctl.target.clone())},'M12 1L4 22l8-5 8 5zM12 1v16',true);north.id='north';north.prepend('北')
-for(let [t,k] of [['+',.65],['−',1.5]])btn(tools,t,()=>fly(cam.position.clone().sub(ctl.target).multiplyScalar(k).add(ctl.target),ctl.target.clone()))
-let pins=[[1,0,36,0],[2,0,40,-1030],[4,-350,45,419],[5,350,35,419],[6,0,35,694],[7,0,38,462],[3,0,1,252],[8,0,40,907],[10,0,36,-563],[11,0,37,-1508],[9,0,40,-950],[14,-674,49,419],[15,0,60,-1825],[12,0,36,-183],...more.map(([n,x,z,d,h],k)=>[k+16,x,h+4,z])].map(([i,x,y,z])=>[btn(tags,views[i][0],()=>jump(i)),new V(x,y,z),i])
-function labels(){
-let rects=[],w=innerWidth,h=innerHeight,dist=cam.position.distanceTo(ctl.target)
-for(let [el,p,i] of pins){
-el.style.display='none'
-if(i>=16&&(index===i||dist>1300&&!featured.has(i)||dist<225||Math.abs(p.z-ctl.target.z)>dist*1.3))continue
-if((i===14||i===15)&&dist>3200||dist<200||i===2&&dist<1600||i===9&&dist>1600||i===12&&dist>1700)continue
-let v=p.clone().project(cam),x=w*(1+v.x)/2,y=h*(1-v.y)/2-23,l=views[i][0].length*(w<820?5.6:6.6)+11
-if(Math.abs(v.z)>1||x<l||x>w-l||y<(x<260||x>w-340?127:44)||y>h-99||rects.some(([u,t,k])=>Math.abs(u-x)<k+l+6&&Math.abs(t-y)<42))continue
-rects.push([x,y,l]);el.style.display='flex';el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('on',index===i)
-}}
-ctl.addEventListener('start',()=>move=null)
-ctl.addEventListener('change',()=>dirty=true)
-ctl.addEventListener('end',()=>{shadow(ctl.target,cam.position.distanceTo(ctl.target));dirty=true})
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);go(index,true)}
-import {interiors} from "./room.js"
-const interior=interiors({r,ctl,paint,grid,beam,tex,$,getIndex:()=>index,listen:(...args)=>visit(...args),refresh:()=>{dirty=true;r.shadowMap.needsUpdate=true}})
-window.onresize=resize;ctl.maxDistance=5400;resize()
-function draw(now){
-requestAnimationFrame(draw)
-if(interior.draw())return
-if(move){let {a,b,q,start,at,instant}=move,t=instant?1:T.MathUtils.smoothstep(now-start,0,1100)
-let theta=a.theta+Math.atan2(Math.sin(b.theta-a.theta),Math.cos(b.theta-a.theta))*t
-ctl.target.lerpVectors(at,q,t)
-cam.position.setFromSphericalCoords(a.radius*(1-t)+b.radius*t,a.phi*(1-t)+b.phi*t,theta).add(ctl.target)
-dirty=true;if(t===1)move=null}
-ctl.target.y=Math.max(0,ctl.target.y);ctl.update()
-if(!dirty)return
-let dist=cam.position.distanceTo(ctl.target)
-cam.near=Math.max(.32,dist*.004);cam.updateProjectionMatrix()
-scene.fog.density=.48/(dist+850)
-sky.position.copy(cam.position);r.render(scene,cam);dirty=false
-north.querySelector('svg').style.transform='rotate('+(ctl.getAzimuthalAngle()-.038)+'rad)'
-if(show)labels()}
-requestAnimationFrame(draw)
-import {addTour} from './tour.js'
-const visit=addTour({$,go,btn,aside})
+export {scene,light,sky,paint,grid,beam,tex}

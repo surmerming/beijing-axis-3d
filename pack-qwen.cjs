@@ -9,6 +9,4 @@ stations.forEach(([id,name],i)=>{
 })
 if(Object.keys(tracks).length!==stations.length)throw Error('missing station')
 fs.writeFileSync('tracks.json',JSON.stringify(tracks))
-require('./build.cjs')
-for(const dest of ['北京中轴线·全景导览.html','北京中轴线·室内探访.html','北京中轴线·周边景点.html','北京中轴线·语音导览.html','北京中轴线·Qwen3语音导览.html'])fs.copyFileSync('北京中轴线.html',dest)
 console.log('total',total)

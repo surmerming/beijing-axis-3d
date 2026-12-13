@@ -4,7 +4,7 @@ try{
 let p=await b.newPage({viewport:{width:1280,height:800}})
 p.setDefaultTimeout(9000)
 let errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
-await p.goto('file://'+process.cwd()+'/北京中轴线.html')
+await p.goto(process.env.URL||'http://127.0.0.1:4173/')
 async function snap(name){await p.waitForTimeout(850);await p.screenshot({path:name+'.jpg',quality:90})}
 await p.click('#browse');await snap('全站目录')
 await p.fill('#searchPlace','交泰殿');await p.click('[data-model="31"]')
