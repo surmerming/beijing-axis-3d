@@ -135,7 +135,9 @@ export class MapEngine {
     if (index === 13) p.set(0.00038, 5220, -479.99)
     if (this.camera.aspect < 1.15) {
       const factor = Math.min(2.4, 1.12 / this.camera.aspect)
-      if (index === 0 || index === 2 || index === 3) {
+      if (index === 9) {
+        p.set(0, 22 + 24 * factor, q.z + 91 * factor)
+      } else if (index === 0 || index === 2 || index === 3) {
         p.x *= 0.065
         p.y *= index === 0 ? Math.max(1.32, 0.72 / this.camera.aspect) : 1.46
       } else if (
@@ -180,7 +182,7 @@ export class MapEngine {
   private shadow(target: T.Vector3, dist: number) {
     const a = Math.min(1830, Math.max(90, dist * 0.83))
     light.target.position.copy(target)
-    light.position.copy(target).add(new V(-1400, 2250, 1250))
+    light.position.copy(target).add(new V(-1850, 1680, 1350))
     Object.assign(light.shadow.camera, { left: -a, right: a, top: a, bottom: -a, near: 2, far: 5400 })
     light.shadow.camera.updateProjectionMatrix()
     light.shadow.normalBias = Math.max(0.025, a / 3900)
@@ -278,9 +280,9 @@ export class MapEngine {
     this.controls.update()
     if (!renderState.dirty) return
     const dist = this.camera.position.distanceTo(this.controls.target)
-    this.camera.near = Math.max(0.32, dist * 0.004)
+    this.camera.near = Math.max(0.32, Math.min(dist * 0.08, this.camera.position.y * 0.22))
     this.camera.updateProjectionMatrix()
-    ;(scene.fog as T.FogExp2).density = 0.48 / (dist + 850)
+    ;(scene.fog as T.FogExp2).density = 0.64 / (dist + 640)
     sky.position.copy(this.camera.position)
     this.renderer.render(scene, this.camera)
     renderState.dirty = false

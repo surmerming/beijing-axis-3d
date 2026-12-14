@@ -1,4 +1,5 @@
 // @ts-nocheck -- 室内场景控制器，保留原有密集写法，仅做模块化迁移
+import {medallion,silkCarpet} from './palace'
 import stations from '../../guide.json'
 import {extraRooms,outdoor} from './detail'
 import {populate} from './detail'
@@ -14,20 +15,23 @@ const rooms=[
 [14,'国家大剧院 · 音乐厅','舞台背后排列着长短不一的管风琴音管。上方起伏的白色天花呼应音乐厅的浮雕设计。座席为缩略示意。','https://www.chncpa.org/cgylx/jyjg/','管风琴','声学天花',[0,6,17,0,5,-12],[7,4,-5,0,7,-18],[1,4,8,0,17,-4]]
 ]
 rooms.push(...extraRooms)
+const ceilingDisc=new T.CircleGeometry(3.56,96),bead=new T.SphereGeometry(1,8,5)
 const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,28),ball=new T.SphereGeometry(1,24,16),ring=new T.TorusGeometry(1,.028,8,64),oct=new T.CylinderGeometry(1,1,1,8)
 const red='#98271c',gold='#edb451',bronze='#a16425',wood='#5a2c22',white='#fff6da',black='#242729',green='#16766d',ink='#0c3542'
 function make(id,paint,grid,beam,tex){
 const scene=new T.Scene(),batches=new Map(),o=new T.Object3D(),cut=[],materials=new Set(),palace=id===1||id===9,theater=id===4||id===14
+const gilt=id===9?new T.MeshStandardMaterial({color:'#ffbe4d',metalness:.36,roughness:.39}):null
 let layer=0,W=theater?25:palace?26:16,D=theater?22:15,H=theater?19:12
 scene.background=new T.Color('#263f48')
 const glow=new T.MeshBasicMaterial({color:'#fff0bb'}),lit=new T.MeshBasicMaterial({color:'#fffdf0'})
 const sun=new T.DirectionalLight('#ffefdb',1.85);sun.position.set(-10,19,13);scene.add(sun,new T.HemisphereLight('#fff5eb','#dfb297',1.42))
 function put(g,c,x,y,z,w,h,d,a=0,b=0,f=0){
+if(gilt&&c===gold)c=gilt
 let key=layer+g.uuid+(c.uuid||'')
 if(!batches.has(key))batches.set(key,[g,c.uuid?c:new T.MeshStandardMaterial({roughness:.61}),[],layer])
 o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(a,b,f);o.updateMatrix()
 batches.get(key)[2].push([o.matrix.clone(),new T.Color(c.uuid?'white':c)])}
-const box=(...a)=>put(cube,...a),pole=(c,x,y,z,r,h)=>put(cyl,c,x,y,z,r,h,r),orb=(...a)=>put(ball,...a)
+const box=(...a)=>put(cube,...a),pole=(c,x,y,z,r,h)=>put(cyl,c,x,y,z,r,h,r),orb=(c,x,y,z,w,h,d,...angles)=>put(Math.max(w,h,d)<.15?bead:ball,c,x,y,z,w,h,d,...angles)
 function light(x,y,z,p=34,dist=16,color='#ffcf89'){let l=new T.PointLight(color,p,dist);l.position.set(x,y,z);scene.add(l)}
 function sign(text,x,y,z,w,h,bg,fg='#ffe096'){
 let m=paint(1024,192,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);c.strokeStyle=fg;c.lineWidth=7;c.strokeRect(7,7,w-14,h-14);c.font='bold 108px Songti SC,serif';c.textAlign='center';c.fillStyle=fg;[...text].forEach((t,j)=>c.fillText(t,(j+.5)*w/text.length,132))})
@@ -56,6 +60,7 @@ c.fillStyle='#143d52';c.fillRect(0,0,w,h)
 for(let i=0;i<5;i++){c.strokeStyle=['#d39b41','#187775','#ddaa59','#0a526d','#dea851'][i];c.lineWidth=10;c.strokeRect(8+i*15,8+i*15,w-16-i*30,w-16-i*30)}
 c.translate(256,256);for(let i=0;i<24;i++){c.rotate(P/12);c.beginPath();c.ellipse(99,0,81,23,.22,0,2*P);c.lineWidth=5;c.strokeStyle='#efc371';c.stroke()}
 c.beginPath();c.arc(0,0,50,0,2*P);c.fillStyle='#db9940';c.fill()})
+const ornament=id===9?paint(1024,1024,c=>medallion(c,1024)):pattern
 layer=1
 for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){
 box(pattern,i*5.6,11.89,j*5.6,5.5,.14,5.5)
@@ -75,7 +80,17 @@ let x=i*5.6,z=j*5.6,g=id===9&&Math.abs(i)===.5&&j<1&&j>-2.5
 if(g)x*=1.65
 shadow(x,z,3.4,3.4);pole(g?gold:red,x,5.4,z,.47,10.8);pole('#b7a894',x,.26,z,.66,.52)
 for(let y of [.6,.76,9.44,9.62,10])pole(g?bronze:gold,x,y,z,.49,.08)
-if(g)for(let k=0;k<168;k++){let a=k*.215;orb(k%8?bronze:gold,x+.47*Math.cos(a),.96+k*.049,z+.47*Math.sin(a),.067,.089,.067)}
+if(g){
+  for(const y of [1.04,9.15]){
+    pole(bronze,x,y,z,.477,.28)
+    for(let j=0;j<16;j++)orb(gold,x+.478*Math.cos(j*P/8),y,z+.478*Math.sin(j*P/8),.05,.09,.05)
+  }
+  for(let k=0;k<236;k++){
+    let a=k*.116,px=x+.473*Math.cos(a),pz=z+.473*Math.sin(a),py=1.25+k*.032
+    orb(k%5?gold:bronze,px,py,pz,.082,.088,.082)
+    if(k%3===0)orb(gold,px,py+.105,pz,.042,.077,.042)
+  }
+}
 for(let a=0;a<3;a++)box(a%2?gold:green,x,10.1+a*.27,z,1.1+a*.41,.26,1.1+a*.41)}
 for(let s of S){layer=s===1?2:0
 for(let i=-4;i<=4;i++){let x=i*5.6
@@ -85,23 +100,53 @@ for(let j=-9;j<=9;j++)box(wood,x,5.4+j*.28,s*14.65,5.35,.06,.12)
 for(let j=-2;j<=2;j++)box(red,x+j*1.04,1.36,s*14.65,.95,2.27,.15)
 box(beam,x,9,s*14.62,5.34,1.16,.23)}}
 layer=0
-if(id===9){shadow(0,-6,19,11);
+if(id===9){
+const brocade=paint(512,1024,silkCarpet)
+box(brocade,0,.015,5.85,4.85,.025,17.55)
+shadow(0,-6,19,11,.04)
+shadow(0,-5.5,6,4,1.363)
+for(const s of S)shadow(s*3.5,-4.8,2.6,2.6,1.362)
+light(-3,7,3,33,18,'#ffdcac')
+light(3,6,-4,21,10,'#fff3cb')
+light(0,7,-5.8,12,7,'#ffebb1')
+
 for(let j=0;j<6;j++){box(wood,0,.112+j*.22,-6,11-j*.47,.23,6-j*.34);box(gold,0,.22+j*.22,-6,11.04-j*.47,.036,6.04-j*.34)}
 for(let j=-3;j<=3;j++){let x=j*1.07,h=4.15-.19*Math.abs(j),z=-7.84+.12*j*j
 box(bronze,x,1.34+h/2,z,1.05,h,.25);box(pattern,x,1.34+h/2,z+.14,.9,h-.25,.06)
+for(const py of [2.09,1.34+h-.74])box(ornament,x,py,z+.18,.9,.93,.04)
+for(const py of [1.5,1.34+h-.12,2.63,1.34+h-1.23])box(gold,x,py,z+.19,1,.086,.08)
 pole(gold,x+.49,1.38+h/2,z+.17,.065,h+.33);orb(gold,x,1.39+h,z,.18,.18,.18)}
 box(gold,0,2.08,-5.45,2.56,.37,1.56);box(gold,0,2.9,-6.09,2.42,1.77,.34)
-box(bronze,0,2.97,-5.89,1.86,1.28,.1)
-for(let k=0;k<16;k++){let a=k*P/8;put(ring,gold,.38*Math.sin(a),2.97+.33*Math.cos(a),-5.79,.18,.23,.48,0,0,-a)}
+box(ornament,0,2.97,-5.89,1.86,1.28,.1)
+box(brocade,0,2.29,-5.31,2,.09,1.07)
+for(const y of [1.88,2.12,2.22])box(bronze,0,y,-5.45,2.61,.04,1.59)
+for(let j=0;j<6;j++){
+  const y=.136+j*.22
+  box(beam,0,y,-2.989-j*.17,10.8-j*.47,.165,.034)
+}
+
 for(let k=-6;k<=6;k++)pole(bronze,k*.18,1.92,-4.72,.037,.25)
 for(let s of S){box(gold,s*1.09,2.6,-5.48,.21,.8,1.45)
 for(let j of S)pole(bronze,s*1.09,1.65,-5.48+j*.58,.11,.69)
 for(let j=0;j<8;j++)orb(gold,s*(1.1-j*.14),3.82+.23*Math.sin(j*.9),-6,.17,.18,.2)
-pole(gold,s*3.5,2,-4.8,.11,1.45);orb(bronze,s*3.5,2.89,-4.8,.49,.48,.49)}
+pole(gold,s*3.5,2,-4.8,.11,1.45)
+for(const [y,r] of [[1.47,.45],[1.63,.3],[2.49,.36],[2.6,.54],[3.14,.51],[3.31,.29]])pole(gold,s*3.5,y,-4.8,r,.13)
+orb(bronze,s*3.5,2.89,-4.8,.49,.48,.49)
+orb(gold,s*3.5,3.53,-4.8,.1,.17,.1)
+for(let k=0;k<16;k++)orb(gold,s*3.5+.47*Math.cos(k*P/8),2.89,-4.8+.47*Math.sin(k*P/8),.045,.22,.045)}
 layer=1
-for(let j=0;j<8;j++){let r=3.82-j*.37;put(oct,j%2?gold:green,0,10+j*.23,-5.8,r,.28,r)}
-orb(gold,0,9.8,-5.8,.5,.52,.5)
-for(let j=0;j<7;j++)put(ring,j%2?gold:green,0,9.98-j*.065,-5.8,3.62-j*.45,3.62-j*.45,3.62-j*.45,P/2)
+// Recessed octagonal brackets and a gilded central boss.
+for(let j=0;j<4;j++){
+  const r=3.94-j*.17
+  put(oct,j%2?gold:ink,0,9.82+j*.16,-5.8,r,.17,r)
+}
+put(ceilingDisc,ornament,0,9.722,-5.8,1,1,1,P/2)
+for(const r of [3.55,2.75,1.82,.44])put(ring,gold,0,9.69,-5.8,r,r,1.9,P/2)
+for(let j=0;j<48;j++){
+  const a=j*P/24
+  box(j%2?gold:green,3.59*Math.sin(a),9.68,-5.8+3.59*Math.cos(a),.29,.15,.27,0,a)
+}
+orb(gold,0,9.61,-5.8,.33,.29,.33)
 layer=0;light(0,5,-3,22)
 }else{
 box('#a42220',0,.022,0,4.9,.04,29)

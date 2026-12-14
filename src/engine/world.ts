@@ -1,5 +1,6 @@
 // @ts-nocheck -- 城市几何构造代码，保留原有密集写法，仅做模块化迁移
 import * as T from 'three'
+import {palatialFinishes,marbleCourt} from './palace'
 import data from '../../map.json'
 import src from '../../atlas.png'
 import extra from '../../districts.json'
@@ -10,17 +11,21 @@ const reserves=[[-690,-2150,680,1150],[-300,-1752,79,212],[0,-1920,435,560],[0,1
 function reserved(x,z,w=0,d=0){return reserves.some(([a,b,u,v])=>Math.abs(x-a)<(w+u)/2&&Math.abs(z-b)<(d+v)/2)}
 const scene=new T.Scene(),V=T.Vector3,pi=Math.PI,S=[-1,1]
 let seed=594,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-scene.background=new T.Color('#aed5ec');scene.fog=new T.FogExp2('#e0e9eb',.00026)
-const light=new T.DirectionalLight(0xffeed5,2.35)
+scene.background=new T.Color('#aed5ec');scene.fog=new T.FogExp2('#ffe7cc',.00026)
+const light=new T.DirectionalLight(0xffe2b3,2.46)
 light.castShadow=true;light.shadow.mapSize.set(4096,4096);light.shadow.normalBias=.18;light.shadow.bias=-.00015
-scene.add(new T.HemisphereLight('#fffaff','#efd7c6',1.28),light,light.target)
+scene.add(new T.HemisphereLight('#fff7fa','#ffddbe',1.48),light,light.target)
 const batches=new Map(),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,16),ball=new T.SphereGeometry(1,12,9),leaf=new T.IcosahedronGeometry(1,0),o=new T.Object3D()
 function part(g,c,x,y,z,w,h,d,a=0,b=0,f=0){
 let key=g.uuid+(c.uuid||'')
 if(!batches.has(key))batches.set(key,[g,c.uuid?c:new T.MeshLambertMaterial({side:g===cube?T.FrontSide:T.DoubleSide}),[]])
 o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(a,b,f);o.updateMatrix()
 batches.get(key)[2].push([o.matrix.clone(),new T.Color(c.uuid?'white':c)])}
-const box=(...args)=>part(cube,...args),pole=(c,x,y,z,q,h)=>part(cyl,c,x,y,z,q,h,q),orb=(...args)=>part(ball,...args)
+// Tiny eave and railing details need fewer segments than domes and towers.
+const bead=new T.SphereGeometry(1,6,4),slim=new T.CylinderGeometry(1,1,1,8)
+const box=(...args)=>part(cube,...args)
+const pole=(c,x,y,z,q,h)=>part(q<.4?slim:cyl,c,x,y,z,q,h,q)
+const orb=(c,x,y,z,w,h,d,...angles)=>part(Math.max(w,h,d)<.42?bead:ball,c,x,y,z,w,h,d,...angles)
 function link(c,x,z,X,Z,y,h,w){box(c,(x+X)/2,y,(z+Z)/2,w,h,Math.hypot(X-x,Z-z)+.08,0,Math.atan2(X-x,Z-z))}
 function mesh(g,c,x,y,z){let m=new T.Mesh(g,c.uuid?c:new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;scene.add(m);return m}
 function paint(w,h,fn,rx=1,ry=1){let a=document.createElement('canvas');a.width=w;a.height=h;fn(a.getContext('2d'),w,h)
@@ -52,40 +57,130 @@ tree(x*s,z)}
 for(let [x,z,w,d,H] of [...data.city,...extra.blocks]){if(reserved(x,z,w,d))continue;if(x< -538&&x> -811&&z>260&&z<548)continue;let h=Math.min(54,H||Math.min(w,d)*.33+rand()*8+3)
 box('#c9bda9',x,h/2,z,w,h,d);box(rand()<.5?'#a7a5a0':'#979c98',x,h+.3,z,w+.4,.7,d+.4)}
 const roofGeo=(ridge,steps)=>{
-let pos=[],idx=[],uv=[]
+let pos=[],idx=[],uv=[],colors=[]
 for(let s of S)for(let a of [0,1]){
 let m=steps*3
 for(let i=0;i<=steps;i++)for(let j=0;j<=m;j++){
 let t=i/steps,u=2*j/m-1,x=(ridge+(1-ridge)*t)*.5,z=t*.5,k=pos.length/3
-pos.push(a?s*x:u*x,(1-t)**1.58+.18*t**3*u**8,a?u*z:s*z);uv.push((a?u*z:u*x)*148,t*16)
+pos.push(a?s*x:u*x,(1-t)**1.82+.27*t**3*u**8,a?u*z:s*z);uv.push((a?u*z:u*x)*140,t*5)
+const sheen=.82+.43*Math.sin(t*pi*.84)+.11*u**6
+colors.push(sheen,sheen*(.77+.27*t),sheen*(.68+.3*t))
 if(i*j)idx.push(k-m-2,k-1,k,k,k-m-1,k-m-2)
 }}
-let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g}
 const small=roofGeo(.7,3),large=roofGeo(.72,12),peak=roofGeo(.001,7)
-const tiles=paint(64,64,c=>{let g=c.createLinearGradient(0,0,64,0);['#a55012','#f59f23','#ffd069','#dd811d','#a55012'].forEach((s,i)=>g.addColorStop(i/4,s));c.fillStyle=g;c.fillRect(0,0,64,64);c.fillStyle='#87431577';c.fillRect(0,0,64,3)})
-const beam=paint(512,80,c=>{c.fillStyle='#15526a';c.fillRect(0,0,512,80);c.strokeStyle='#eab765';c.lineWidth=2;c.strokeRect(3,3,506,74);for(let i=0;i<8;i++){c.save();c.translate(i*64+32,40);for(let j=0;j<8;j++){c.rotate(pi/4);c.beginPath();c.ellipse(12,0,13,5,0,0,2*pi);c.stroke()}c.restore()}})
+const {tiles,beam,doors,relief}=palatialFinishes(paint)
+// Roofs in the middle distance share one smaller tile repeat and one facade atlas.
+tiles.vertexColors=true
+const smallTiles=tiles.clone()
+smallTiles.map=tiles.map.clone()
+smallTiles.map.repeat.set(.32,.55)
+smallTiles.shininess=12
+smallTiles.specular.set('#805429')
+const canopy=paint(512,128,c=>{
+  c.fillStyle='#842a1c';c.fillRect(0,0,512,128)
+  for(let i=0;i<8;i++){
+    const x=i*64
+    c.fillStyle='#4a231d';c.fillRect(x+4,22,56,60)
+    c.fillStyle='#ac6741'
+    for(let j=0;j<7;j++)c.fillRect(x+7+j*8,22,2,60)
+    for(let j=0;j<5;j++)c.fillRect(x+4,25+j*13,56,2)
+    c.fillStyle='#d34a29';c.fillRect(x,0,5,127)
+    c.fillStyle='#7a1816';c.fillRect(x+6,85,52,28)
+  }
+  c.fillStyle='#143f49';c.fillRect(0,0,512,20)
+  c.fillStyle='#daa04d';c.fillRect(0,13,512,2)
+  c.fillStyle='#bcac99';c.fillRect(0,118,512,10)
+})
+const shadeMap=paint(128,128,c=>{
+  for(let i=0;i<23;i++){
+    c.fillStyle='rgba(34,12,4,.032)'
+    c.fillRect(i,i,128-2*i,128-2*i)
+  }
+})
+const shade=new T.MeshBasicMaterial({map:shadeMap.map,transparent:true,depthWrite:false})
+const shadowPlane=new T.PlaneGeometry()
+function groundShade(x,z,w,d,y=.09){
+  part(shadowPlane,shade,x,y,z,w,d,1,-pi/2)
+}
+const ridgeTrim='#ffd264',roofShade='#9b3d13'
+function ridgeLink(a,b,r,color){
+  const v=new V().subVectors(b,a)
+  const m=new T.Matrix4().lookAt(a,b,new V(0,1,0))
+  const e=new T.Euler().setFromRotationMatrix(m)
+  box(color,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,r,r,v.length()+.035,e.x,e.y,e.z)
+}
 function roof(x,y,z,w,h,d,detail=false,point=false){
 let a=d>w?pi/2:0,W=Math.max(w,d),D=Math.min(w,d),g=point?peak:detail?large:small
-part(g,detail?tiles:tile,x,y,z,W,h,D,0,a)
+part(g,detail?tiles:smallTiles,x,y,z,W,h,D,0,a)
 if(!point)box(gold,x,y+h,z,W*.74,detail?.45:.27,.48,0,a)
-if(detail){part(g,wine,x,y-.36,z,W,h,D,0,a)
-for(let s of S){if(!point)orb(gold,x+s*W*.36,y+h+.4,z,.46,.91,.48)
-for(let j of S)for(let k=0;k<13;k++){
-let t=k/12;orb(gold,x+s*w*.5*(point?t:.72+.28*t),y+h*((1-t)**1.58+.18*t**3)+.12,z+j*d*.5*t,.24,.26,.24)}}}}
+if(!detail)return
+part(g,wine,x,y-.34,z,W,h,D,0,a)
+const hero=W>=55&&d<=w
+for(const s of S){
+  if(!point){
+    const X=x+(a?0:s*W*.36),Z=z+(a?s*W*.36:0)
+    orb(gold,X,y+h+.4,Z,.46,.91,.48)
+    if(hero){
+      for(let k=0;k<7;k++)orb(ridgeTrim,X+s*.14*k,y+h+.28+.26*k,Z,.7-.071*k,.48,.33)
+      orb(roofShade,X+s*.24,y+h+1.13,Z,.26,.22,.43)
+    }
+  }
+  for(const j of S){
+    let prev
+    for(let k=0;k<=16;k++){
+      const t=k/16,u=s*W*.5*(point?t:.72+.28*t),v=j*D*.5*t
+      const p=new V(x+(a?v:u),y+h*((1-t)**1.82+.27*t**3)+.13,z+(a?-u:v))
+      if(prev)ridgeLink(prev,p,hero?.41:.28,ridgeTrim)
+      if(hero&&k>9){
+        orb(gold,p.x,p.y+.26,p.z,.23,.35,.23)
+        orb(ridgeTrim,p.x+s*.09,p.y+.6,p.z+j*.13,.19,.16,.18)
+      }
+      prev=p
+    }
+  }
+  if(hero){
+    // Follow the swept corners with a double fascia and glazed tile ends.
+    let prev
+    for(let k=0;k<=140;k++){
+      const u=k/70-1,p=new V(x+u*w/2,y+.27*h*u**8,z+s*d/2)
+      if(prev){
+        ridgeLink(prev,p,.16,gold)
+        ridgeLink(prev.clone().setY(prev.y-.29),p.clone().setY(p.y-.29),.22,roofShade)
+      }
+      orb(ridgeTrim,p.x,p.y-.12,p.z,.115,.12,.135)
+      prev=p
+    }
+  }
+}}
 for(let [x,z,w,d] of data.palace){
 if(coreHalls.some(([a,b])=>Math.abs(x-a)<7&&Math.abs(z-b)<7||Math.abs(x-a)<w/2&&Math.abs(z-b)<d/2)||Math.hypot(x+217,z+280)<33||Math.hypot(x-336,z+1315)<11||Math.abs(x)>342&&Math.abs(z+693)<35)continue
 let h=Math.min(8,Math.min(w,d)*.38+1.25)
-box(rand()<.7?red:'#9c5841',x,h/2,z,w,h,d);roof(x,h,z,w+1.5,h*.72,d+1.5)}
+const wall=rand()<.7?red:'#9c5841'
+box(Math.min(w,d)>5?canopy:wall,x,h/2,z,w,h,d)
+if(Math.min(w,d)>5){
+  box(stone,x,.34,z,w+.96,.65,d+.96)
+  box(jade,x,h-.34,z,w+.52,.54,d+.52)
+  groundShade(x,z,w+8,d+8)
+}
+roof(x,h,z,w+1.5,h*.72,d+1.5)}
 for(let p of data.walls)for(let i=1;i<p.length;i++)link(red,...p[i-1],...p[i],1.85,3.7,1.4)
 function terrace(x,z,w,d,y,h,N=3){for(let i=0;i<N;i++)box(i%2?stone:ivory,x,y+h*(i+.5)/N,z,w-i*2,h/N,d-i*2)}
 function hall(x,z,w,d,y,h,two=true,lantern=false){
+if(z===-950||z===-1018||z===-1074)groundShade(x,z,w+22,d+14,y+.025)
+
 box(wine,x,y+h*.47,z,w-4,h*.94,d-4)
 let n=Math.max(3,w===60?9:Math.round(w/6)|1)
 for(let s of S){
 for(let j=0;j<=n;j++){let a=x+(j/n-.5)*w
 pole(red,a,y+h/2,z+s*d/2,.43,h);pole(stone,a,y+.23,z+s*d/2,.56,.46)
 if(j<n){let X=a+w/n/2;box(beam,X,y+h-.88,z+s*d/2,w/n-.05,1.12,1)
-for(let l=-5;l<=5;l++)box('#ba542e',X+l*w/n/12,y+h*.49,z+s*(d/2-1.94),.08,h*.79,.15)
+box(doors,X,y+(h-1.12)*.5,z+s*(d/2-1.87),w/n-.06,h-1.12,.18)
+for(const dy of [.65,h-1.64])pole(gold,a,y+dy,z+s*d/2,.45,.09)
+if(w>=40){
+  for(let k=0;k<3;k++)box(k===1?gold:jade,a,y+h-1.44+k*.27,z+s*d/2,.94+k*.31,.22,1.25+k*.31)
+  box(jade,X,y+h-1.51,z+s*d/2,w/n,.2,.72)
+}
 if(lantern&&s===1&&j!==(n-1)/2){let Z=z+d/2+.41
 orb('#f10f19',X,y+h-3.21,Z,1.55,1.28,1.55)
 for(let a of S)pole(gold,X,y+h-3.21+a*1.22,Z,.5,.17)
@@ -93,12 +188,25 @@ pole(gold,X,y+h-4.98,Z,.14,1.03)}}}
 for(let j=1;j<6;j++)pole(red,x+s*w/2,y+h/2,z+(j/6-.5)*d,.43,h)
 for(let j=0;j<w;j++)for(let i=0;i<3;i++)box(i===1?jade:'#247777',x+j-w/2,y+h-.22+i*.26,z+s*(d/2+i*.48),.65+.15*i,.24,2.1)
 }
-if(two){roof(x,y+h+.52,z,w+9,4.3,d+9,true)
-box(red,x,y+h+2.87,z,w-1,3.2,d-1)
-for(let s of S)for(let j=0;j<n;j++)box(beam,x+((j+.5)/n-.5)*w,y+h+3.1,z+s*(d/2-.4),w/n-.19,1.68,1)}
-roof(x,y+h+(two?5:.45),z,w+5,Math.min(9,d*.35),d+5,true,w===d)}
+for(const s of S)for(let j=0;j<6;j++){
+  const Z=z+((j+.5)/6-.5)*d
+  box(doors,x+s*(w/2-1.87),y+(h-1.12)/2,Z,d/6-.04,h-1.12,.17,0,pi/2)
+  box(beam,x+s*w/2,y+h-.88,Z,d/6,1.16,.82,0,pi/2)
+}
+if(two){
+for(const s of S){
+  for(let j=0;j<6;j++)box(beam,x+s*(w/2-.42),y+h+3.78,z+((j+.5)/6-.5)*d,1,2.02,d/6-.08)
+  for(const level of [2.66,4.88]){
+    box(jade,x,y+h+level,z+s*(d/2+.035),w,.24,.43)
+    box(gold,x,y+h+level+.12,z+s*(d/2+.06),w,.055,.48)
+  }
+}
+roof(x,y+h+.52,z,w+9,3.65,d+9,true)
+box(red,x,y+h+3.27,z,w-1,4.24,d-1)
+for(let s of S)for(let j=0;j<n;j++)box(beam,x+((j+.5)/n-.5)*w,y+h+3.78,z+s*(d/2-.4),w/n-.19,2.02,1)}
+roof(x,y+h+(two?5.6:.45),z,w+5,Math.min(9,d*.35),d+5,true,w===d)}
 function plaque(str,x,y,z,w,h,bg='#922933',rot=0,vertical=false){
-let m=paint(vertical?128:2048,vertical?1024:256,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle='#ffda86';c.lineWidth=9;c.strokeRect(5,5,W-10,H-10);c.font='bold '+(vertical?94:165)+'px Songti SC,serif';c.fillStyle='#ffe8a2';c.textAlign='center'
+let m=paint(vertical?128:str==='太和殿'?640:2048,vertical?1024:256,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle='#ffda86';c.lineWidth=9;c.strokeRect(5,5,W-10,H-10);c.font='bold '+(vertical?94:165)+'px Songti SC,serif';c.fillStyle='#ffe8a2';c.textAlign='center'
 ;[...str].forEach((v,i)=>c.fillText(v,vertical?64:(i+.5)*W/str.length,vertical?(i+.8)*H/str.length:184))})
 mesh(new T.PlaneGeometry(w,h),m,x,y,z).rotation.y=rot}
 const tex=new T.TextureLoader().load(src,()=>renderState.dirty=true);tex.colorSpace=T.SRGBColorSpace
@@ -164,10 +272,34 @@ if(i<6)for(let k of [.3,.68,1.09])box(stone,x+s*w/2,h+k-.038*(i+.5),z+i*2+1,.19,
 box(grid(13,132,'#d3c5b2'),0,.015,-270,121,.1,535)
 box(grid(81,101,'#c7b29a'),0,.01,-1030,745,.08,950)
 hall(0,-735,60,26,3,7);terrace(0,-735,83,51,0,3)
-terrace(0,-997,135,236,0,7.5)
+marbleCourt(box,orb,relief,grid(19,32,'#e0d4c1'))
+plaque('太和殿',0,20.95,-930.85,5.7,2.25,'#163953')
+for(const s of S){
+  for(const X of [12,26,44]){
+    const x=s*X,z=-920
+    groundShade(x,z,4.2,4.2,7.53)
+    pole(stone,x,7.78,z,1.21,.56)
+    pole('#64513a',x,8.35,z,.62,.7)
+    orb('#705637',x,9.15,z,1.09,.89,1.09)
+    for(const h of [8.66,9.66])pole('#d09a48',x,h,z,1.05,.13)
+    pole('#374642',x,9.99,z,.79,.41)
+    orb(gold,x,10.45,z,.22,.36,.22)
+    for(const j of S)orb('#966b34',x+j*1.05,9.35,z,.21,.48,.22)
+  }
+}
 for(let [z,w,d] of [[-950,65,37],[-1018,21,21],[-1074,56,28]])hall(0,z,w,d,7.5,w===21?6:10,w!==21)
-for(let i=0;i<21;i++)for(let x of [-39,0,39])box(stone,x,3.75-i*.175,-880+i*1.15,13,7.5-i*.35,1.3)
+box(grid(2,17,'#e8dbca'),0,.105,-824,8,.05,141)
 for(let [z,w,d] of [[-1164,34,18],[-1266,49,24],[-1305,17,17],[-1336,45,21]]){terrace(0,z,w+15,d+15,0,2.8);hall(0,z,w,d,2.8,7,w!==d)}
+// Keep the ceremonial courtyards clear. Leaf clusters follow the moat and garden edges.
+for(const s of S){
+  for(let i=0;i<148;i++){
+    const t=i*13.71, z=-570-i*6.17
+    if(Math.abs(z+693)<24)continue
+    const x=s*(359+5*Math.sin(t)),y=6+Math.sin(t)*1.65
+    pole('#654028',x,y*.39,z,.26,y*.78)
+    for(let j=0;j<4;j++)part(leaf,['#49743a','#91aa49','#688d3c','#b9b648'][j],x+Math.cos(t+j*2)*2,y+j*.83,z+Math.sin(t+j*2)*2,3.8,4,3.6,0,t)
+  }
+}
 for(let i=0;i<90;i++)tree(rand()*148-74,-1390-rand()*92)
 hall(0,-1430,19,16,1,6)
 box('#8b8a80',0,10,1042,61,20,34);hall(0,1042,48,21,20,8)
@@ -439,11 +571,31 @@ varying vec3 v;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 void main(){vec3 d=normalize(v);float h=max(0.,d.y);vec2 p=d.xz/(h+.08)*2.;float f=0.,a=.53;for(int i=0;i<6;i++){f+=a*n(p);p=p*2.03+4.;a*=.5;}
-vec3 c=mix(vec3(.8,.89,.94),vec3(.064,.29,.68),smoothstep(0.,.57,h));gl_FragColor=vec4(mix(c,vec3(1.),smoothstep(.49,.77,f)*smoothstep(.0,.08,h)*.92),1.);
+vec3 c=mix(vec3(1.,.805,.636),vec3(.155,.403,.825),smoothstep(.0,.38,h));
+float glow=pow(max(0.,dot(d,normalize(vec3(-.54,.16,-1.)))),13.);
+c=mix(c,vec3(1.,.857,.723),smoothstep(.48,.75,f)*smoothstep(.0,.088,h)*.86);
+gl_FragColor=vec4(c+glow*vec3(.48,.233,.095),1.);
 #include <colorspace_fragment>
 }`}))
 scene.add(sky)
 
-for(let [g,m,items] of batches.values()){let obj=new T.InstancedMesh(g,m,items.length);items.forEach(([a,c],i)=>{obj.setMatrixAt(i,a);obj.setColorAt(i,c)});obj.receiveShadow=obj.castShadow=true;scene.add(obj)}
+
+// Keep large batches spatially bounded so a close-up can cull distant blocks.
+for(const [g,m,items] of batches.values()){
+  const cells=new Map()
+  for(const item of items){
+    const matrix=item[0].elements
+    const key=items.length<2500?0:Math.round(matrix[12]/620)+':'+Math.round(matrix[14]/620)
+    if(!cells.has(key))cells.set(key,[])
+    cells.get(key).push(item)
+  }
+  for(const cell of cells.values()){
+    const obj=new T.InstancedMesh(g,m,cell.length)
+    cell.forEach(([a,c],i)=>{obj.setMatrixAt(i,a);obj.setColorAt(i,c)})
+    obj.receiveShadow=obj.castShadow=m!==shade
+    scene.add(obj)
+  }
+}
+batches.clear()
 
 export {scene,light,sky,paint,grid,beam,tex}
